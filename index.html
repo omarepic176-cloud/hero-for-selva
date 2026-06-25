@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>selva · admin</title>
+  <link rel="icon" href="https://i.postimg.cc/YSM3pLhM/3725e1dc-cffe-49ab-b6df-8f341b883f96.png" type="image/png" />
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/YSM3pLhM/3725e1dc-cffe-49ab-b6df-8f341b883f96.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --color-1: #470202;
+      --color-1-light: #6a0a0a;
+      --color-1-dark: #2f0101;
+      --color-1-muted: #5a1a1a;
+      --color-text-light: #ffffff;
+      --color-text-dark: #1a1a1a;
+      --brigandy: #470202;
+      --warm-bg: #d6c9bf;
+      --admin-accent: #2c3e50;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--warm-bg);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .fa, .fas, .far, .fal, .fab {
+      font-family: 'Font Awesome 6 Free', 'Font Awesome 5 Free', 'FontAwesome', sans-serif !important;
+      font-weight: 900;
+      display: inline-block;
+      font-style: normal;
+      font-variant: normal;
+      text-rendering: auto;
+      line-height: 1;
+    }
+    .fab {
+      font-family: 'Font Awesome 6 Brands', 'Font Awesome 5 Brands', 'FontAwesome', sans-serif !important;
+      font-weight: 400;
+    }
+
+    .admin-page {
+      display: block;
+      animation: fadeIn 0.3s ease;
+      width: 100%;
+      background: var(--warm-bg);
+      padding-top: 0;
+      min-height: 100vh;
+    }
+    .admin-banner {
+      width: 100%;
+      background: var(--color-1);
+      padding: 2.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 140px;
+      margin-top: 0;
+      padding-top: 20px;
+    }
+    .admin-banner h1 {
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .admin-banner h1 i {
+      margin-right: 0.5rem;
+    }
+    @media (max-width: 768px) {
+      .admin-banner { padding: 2rem 1.5rem; min-height: 120px; padding-top: 20px; }
+      .admin-banner h1 { font-size: 1.8rem; }
+    }
+    @media (max-width: 480px) {
+      .admin-banner { padding: 1.8rem 1rem; min-height: 100px; padding-top: 20px; }
+      .admin-banner h1 { font-size: 1.4rem; }
+    }
+    .admin-back-link {
+      display: inline-block;
+      margin: 0.5rem 2rem 0 2rem;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #777;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      transition: color 0.15s;
+      text-decoration: none;
+    }
+    .admin-back-link:hover { color: var(--color-1); }
+    @media (max-width: 768px) {
+      .admin-back-link { margin: 0.5rem 1rem 0 1rem; font-size: 0.6rem; }
+    }
+
+    .admin-panel {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+      background: var(--warm-bg);
+    }
+    .admin-panel .admin-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 1.8rem 2rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid #d0c4b8;
+      box-shadow: 0 2px 12px rgba(71, 2, 2, 0.05);
+    }
+    .admin-panel .admin-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-1);
+      margin-bottom: 0.3rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .admin-panel .admin-card .sub {
+      font-size: 0.75rem;
+      color: #888;
+      margin-bottom: 1.2rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    /* --- Hero admin rows (image upload + preview) --- */
+    .hero-admin-row {
+      margin-bottom: 1rem;
+    }
+    .hero-admin-row label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-1);
+      margin-bottom: 0.25rem;
+    }
+    .hero-admin-row .file-upload-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .hero-admin-row .file-upload-wrap input[type="file"] {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.4rem 0.2rem;
+      font-size: 0.7rem;
+      font-family: 'Inter', sans-serif;
+      background: #fff9f5;
+      border: 1px solid #bfb3a7;
+      border-radius: 4px;
+      color: #333;
+      font-weight: 500;
+    }
+    .hero-admin-row .file-upload-wrap input[type="file"]::file-selector-button {
+      background: var(--color-1);
+      color: #fff;
+      border: none;
+      padding: 0.3rem 0.8rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+      letter-spacing: 0.06em;
+    }
+    .hero-admin-row .file-upload-wrap input[type="file"]::file-selector-button:hover {
+      background: var(--color-1-light);
+    }
+    .hero-admin-row .file-upload-wrap .upload-status {
+      font-size: 0.65rem;
+      color: #888;
+      font-weight: 500;
+    }
+    .hero-admin-row .url-preview {
+      margin-top: 0.4rem;
+      max-width: 100%;
+      max-height: 80px;
+      border-radius: 4px;
+      border: 1px solid #d0c4b8;
+      overflow: hidden;
+      display: none;
+      background: #f5f0eb;
+    }
+    .hero-admin-row .url-preview img {
+      width: 100%;
+      height: auto;
+      max-height: 80px;
+      object-fit: contain;
+      display: block;
+    }
+    .hero-admin-row .url-preview.show { display: block; }
+    .hero-admin-divider {
+      border-top: 1px solid #e0d5cb;
+      margin: 0.8rem 0;
+    }
+    .hero-admin-slide-number {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #888;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.2rem;
+    }
+
+    /* --- Color rows --- */
+    .admin-panel .color-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid #f0ebe6;
+    }
+    .admin-panel .color-row:last-child { border-bottom: none; }
+    .admin-panel .color-row .label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #333;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .admin-panel .color-row .color-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .admin-panel .color-row .color-input-wrap input[type="color"] {
+      width: 44px;
+      height: 44px;
+      border: 2px solid #d0c4b8;
+      border-radius: 6px;
+      cursor: pointer;
+      padding: 0;
+      background: none;
+      flex-shrink: 0;
+    }
+    .admin-panel .color-row .color-input-wrap input[type="color"]:hover {
+      border-color: var(--color-1);
+    }
+    .admin-panel .color-row .color-input-wrap input[type="text"] {
+      flex: 1;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid #bfb3a7;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      transition: border 0.15s;
+      background: #fff9f5;
+      min-width: 80px;
+    }
+    .admin-panel .color-row .color-input-wrap input[type="text"]:focus {
+      border-color: var(--color-1);
+      outline: none;
+    }
+    .admin-panel .color-row .preview {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid #d0c4b8;
+      flex-shrink: 0;
+    }
+
+    /* --- Actions --- */
+    .admin-panel .admin-actions {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+    .admin-panel .admin-actions button {
+      padding: 0.7rem 2rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .admin-panel .admin-actions .save-btn {
+      background: var(--color-1);
+      color: #fff;
+    }
+    .admin-panel .admin-actions .save-btn:hover {
+      background: var(--color-1-light);
+    }
+    .admin-panel .admin-actions .reset-btn {
+      background: transparent;
+      color: var(--color-1);
+      border: 1px solid var(--color-1);
+    }
+    .admin-panel .admin-actions .reset-btn:hover {
+      background: #f5f0eb;
+    }
+    .admin-panel .admin-actions .save-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .admin-panel .admin-status {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-1);
+      letter-spacing: 0.04em;
+      min-height: 1.5rem;
+    }
+    .admin-panel .admin-status.success { color: #1e7e34; }
+    .admin-panel .admin-status.error { color: #c0392b; }
+
+    @media (max-width: 640px) {
+      .admin-panel { padding: 1rem; }
+      .admin-panel .admin-card { padding: 1.2rem 1rem; }
+      .admin-panel .color-row {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+        padding: 0.8rem 0;
+      }
+      .admin-panel .color-row .label { font-size: 0.7rem; }
+      .admin-panel .color-row .color-input-wrap input[type="text"] { font-size: 0.7rem; }
+      .admin-panel .admin-actions button { padding: 0.6rem 1.2rem; font-size: 0.65rem; }
+    }
+    @media (max-width: 400px) {
+      .admin-panel .color-row .color-input-wrap input[type="color"] { width: 36px; height: 36px; }
+      .admin-panel .color-row .preview { width: 22px; height: 22px; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .custom-toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--color-1);
+      color: white;
+      padding: 10px 20px;
+      z-index: 1300;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      border: 1px solid rgba(255,255,255,0.15);
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(71,2,2,0.3);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-page" id="adminPage">
+    <div class="admin-banner">
+      <h1><i class="fas fa-palette"></i> Admin Panel</h1>
+    </div>
+    <div class="admin-back-link" id="adminBackLink">← Back to home</div>
+
+    <div class="admin-panel" id="adminPanel">
+      <!-- HERO BANNER CARD (with image upload) -->
+      <div class="admin-card" id="heroAdminCard">
+        <h3>🖼️ Hero Banner</h3>
+        <p class="sub">Upload images (JPG/PNG) or paste an image URL. Changes save to Firebase instantly.</p>
+        <div id="heroAdminFields"></div>
+        <div class="admin-actions">
+          <button class="save-btn" id="heroSaveBtn"><i class="fas fa-save"></i> Save Hero</button>
+          <button class="reset-btn" id="heroResetBtn"><i class="fas fa-undo"></i> Reset to Default</button>
+        </div>
+        <div class="admin-status" id="heroAdminStatus"></div>
+      </div>
+
+      <!-- COLORS CARD -->
+      <div class="admin-card">
+        <h3>🎨 Website Colors</h3>
+        <p class="sub">Customize the look and feel of your store. Changes are saved to Firebase instantly.</p>
+        <div id="adminColorRows"></div>
+        <div class="admin-actions">
+          <button class="save-btn" id="adminSaveBtn"><i class="fas fa-save"></i> Save Colors</button>
+          <button class="reset-btn" id="adminResetBtn"><i class="fas fa-undo"></i> Reset to Default</button>
+        </div>
+        <div class="admin-status" id="adminStatus"></div>
+      </div>
+
+      <!-- How‑to removed as requested -->
+    </div>
+  </div>
+
+  <script>
+    // ─── FIREBASE CONFIG ──────────────────────────────────────
+    const firebaseConfig = {
+      apiKey: "AIzaSyCgnyiy4kPq4Px4TawYHhX9mzSkJTDG5j0",
+      authDomain: "swlv-cb889.firebaseapp.com",
+      databaseURL: "https://swlv-cb889-default-rtdb.firebaseio.com",
+      projectId: "swlv-cb889",
+      storageBucket: "swlv-cb889.appspot.com",
+      messagingSenderId: "951705393958",
+      appId: "1:951705393958:web:356f923ad3ed8786909ed1"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ─── DEFAULTS ──────────────────────────────────────────────
+    const FALLBACK_COLORS = {
+      '--color-1': '#470202',
+      '--color-1-light': '#6a0a0a',
+      '--color-1-dark': '#2f0101',
+      '--color-1-muted': '#5a1a1a',
+      '--color-text-light': '#ffffff',
+      '--color-text-dark': '#1a1a1a',
+      '--warm-bg': '#d6c9bf',
+      '--brigandy': '#470202'
+    };
+    const DEFAULT_HERO = {
+      slides: [
+        'https://i.postimg.cc/wx5tRJDM/Whats-App-Image-2026-06-24-at-10-42-35-PM.jpg',
+        'https://i.postimg.cc/PfbLvZ1P/Whats-App-Image-2026-06-24-at-10-43-41-PM.jpg',
+        'https://i.postimg.cc/x1NnMDBB/Whats-App-Image-2026-06-24-at-11-06-12-PM.jpg'
+      ],
+      title: 'SUMMER COLLECTION',
+      buttonText: 'SHOP NOW'
+    };
+
+    let heroData = { ...DEFAULT_HERO };
+    let currentColors = { ...FALLBACK_COLORS };
+    const IMGBB_API_KEY = '01d6888db0d60176bec6e64465e8783e'; // same key as in main site
+
+    // ─── DOM REFS ──────────────────────────────────────────────
+    const adminBackLink = document.getElementById('adminBackLink');
+    const adminColorRows = document.getElementById('adminColorRows');
+    const adminSaveBtn = document.getElementById('adminSaveBtn');
+    const adminResetBtn = document.getElementById('adminResetBtn');
+    const adminStatus = document.getElementById('adminStatus');
+    const heroAdminFields = document.getElementById('heroAdminFields');
+    const heroSaveBtn = document.getElementById('heroSaveBtn');
+    const heroResetBtn = document.getElementById('heroResetBtn');
+    const heroAdminStatus = document.getElementById('heroAdminStatus');
+
+    // ─── TOAST ──────────────────────────────────────────────────
+    function showToast(msg) {
+      let t = document.querySelector('.custom-toast');
+      if (t) t.remove();
+      let toast = document.createElement('div');
+      toast.className = 'custom-toast';
+      toast.innerText = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2500);
+    }
+
+    // ─── IMAGE UPLOAD TO IMGBB ────────────────────────────────
+    async function uploadToImgBB(file) {
+      const formData = new FormData();
+      formData.append('key', IMGBB_API_KEY);
+      formData.append('image', file);
+      try {
+        const res = await fetch('https://api.imgbb.com/1/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) return data.data.url;
+        return null;
+      } catch (err) { return null; }
+    }
+
+    // ─── COLORS ──────────────────────────────────────────────────
+    function applyColors(colors) {
+      const root = document.documentElement;
+      for (const [key, value] of Object.entries(colors)) {
+        if (value) root.style.setProperty(key, value);
+      }
+      currentColors = { ...colors };
+    }
+
+    async function loadColorsFromFirebase() {
+      try {
+        const snap = await db.ref('settings/colors').once('value');
+        const data = snap.val();
+        if (data) {
+          const merged = { ...FALLBACK_COLORS, ...data };
+          applyColors(merged);
+          return merged;
+        } else {
+          applyColors(FALLBACK_COLORS);
+          await db.ref('settings/colors').set(FALLBACK_COLORS);
+          return { ...FALLBACK_COLORS };
+        }
+      } catch (err) {
+        applyColors(FALLBACK_COLORS);
+        return { ...FALLBACK_COLORS };
+      }
+    }
+
+    async function saveColorsToFirebase(colors) {
+      try {
+        await db.ref('settings/colors').set(colors);
+        applyColors(colors);
+        adminStatus.textContent = '✅ Colors saved successfully!';
+        adminStatus.className = 'admin-status success';
+        setTimeout(() => { adminStatus.textContent = ''; }, 3000);
+        return true;
+      } catch (err) {
+        adminStatus.textContent = '❌ Error saving colors: ' + err.message;
+        adminStatus.className = 'admin-status error';
+        return false;
+      }
+    }
+
+    function renderAdminColorRows() {
+      if (!adminColorRows) return;
+      const colorKeys = Object.keys(FALLBACK_COLORS);
+      adminColorRows.innerHTML = colorKeys.map(key => {
+        const value = currentColors[key] || FALLBACK_COLORS[key];
+        const displayName = key.replace(/^--/, '').replace(/-/g, ' ').toUpperCase();
+        return `
+          <div class="color-row" data-key="${key}">
+            <div class="label">${displayName}</div>
+            <div class="color-input-wrap">
+              <input type="color" id="adminColor_${key}" value="${value}" data-key="${key}" />
+              <input type="text" id="adminText_${key}" value="${value}" data-key="${key}" placeholder="#000000" />
+              <div class="preview" style="background:${value};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[id^="adminColor_"]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const key = e.target.dataset.key;
+          const val = e.target.value;
+          const textInput = document.getElementById(`adminText_${key}`);
+          const preview = e.target.closest('.color-row').querySelector('.preview');
+          if (textInput) textInput.value = val;
+          if (preview) preview.style.background = val;
+        });
+      });
+      document.querySelectorAll('[id^="adminText_"]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          let val = e.target.value.trim();
+          const key = e.target.dataset.key;
+          const colorInput = document.getElementById(`adminColor_${key}`);
+          const preview = e.target.closest('.color-row').querySelector('.preview');
+          if (/^#[0-9a-fA-F]{6}$/.test(val) || /^#[0-9a-fA-F]{3}$/.test(val)) {
+            if (colorInput) colorInput.value = val;
+            if (preview) preview.style.background = val;
+          } else if (val === '') {
+            // allow empty
+          } else {
+            const fixed = val.replace(/[^0-9a-fA-F#]/g, '');
+            if (/^#[0-9a-fA-F]{6}$/.test(fixed) || /^#[0-9a-fA-F]{3}$/.test(fixed)) {
+              if (colorInput) colorInput.value = fixed;
+              if (preview) preview.style.background = fixed;
+              e.target.value = fixed;
+            }
+          }
+        });
+      });
+    }
+
+    function getCurrentColorsFromUI() {
+      const colors = {};
+      const colorKeys = Object.keys(FALLBACK_COLORS);
+      for (const key of colorKeys) {
+        const textInput = document.getElementById(`adminText_${key}`);
+        if (textInput) {
+          let val = textInput.value.trim();
+          if (!val || val === '') val = FALLBACK_COLORS[key];
+          if (!/^#[0-9a-fA-F]{6}$/.test(val) && !/^#[0-9a-fA-F]{3}$/.test(val)) {
+            val = FALLBACK_COLORS[key];
+            textInput.value = val;
+            const colorInput = document.getElementById(`adminColor_${key}`);
+            if (colorInput) colorInput.value = val;
+            const preview = textInput.closest('.color-row').querySelector('.preview');
+            if (preview) preview.style.background = val;
+          }
+          colors[key] = val;
+        } else {
+          colors[key] = currentColors[key] || FALLBACK_COLORS[key];
+        }
+      }
+      return colors;
+    }
+
+    function resetColorsToDefault() {
+      applyColors(FALLBACK_COLORS);
+      renderAdminColorRows();
+      adminStatus.textContent = '↻ Reset to default colors.';
+      adminStatus.className = 'admin-status';
+      setTimeout(() => { adminStatus.textContent = ''; }, 3000);
+    }
+
+    // ─── HERO ──────────────────────────────────────────────────
+    async function loadHeroFromFirebase() {
+      try {
+        const snap = await db.ref('hero').once('value');
+        const data = snap.val();
+        if (data) {
+          heroData = { ...DEFAULT_HERO, ...data };
+        } else {
+          heroData = { ...DEFAULT_HERO };
+          await db.ref('hero').set(heroData);
+        }
+        renderHeroAdminFields(heroData);
+        return heroData;
+      } catch (err) {
+        heroData = { ...DEFAULT_HERO };
+        renderHeroAdminFields(heroData);
+        return heroData;
+      }
+    }
+
+    async function saveHeroToFirebase(data) {
+      try {
+        await db.ref('hero').set(data);
+        heroData = { ...data };
+        heroAdminStatus.textContent = '✅ Hero saved successfully!';
+        heroAdminStatus.className = 'admin-status success';
+        setTimeout(() => { heroAdminStatus.textContent = ''; }, 3000);
+        return true;
+      } catch (err) {
+        heroAdminStatus.textContent = '❌ Error saving hero: ' + err.message;
+        heroAdminStatus.className = 'admin-status error';
+        return false;
+      }
+    }
+
+    // Render hero fields with file upload + URL fallback
+    function renderHeroAdminFields(data) {
+      if (!heroAdminFields) return;
+      const d = data || heroData || DEFAULT_HERO;
+      const slides = d.slides && d.slides.length ? d.slides : DEFAULT_HERO.slides;
+      let html = `
+        <div class="hero-admin-row">
+          <label>Hero Title</label>
+          <input type="text" id="heroAdminTitle" value="${d.title || ''}" placeholder="e.g. SUMMER COLLECTION" />
+        </div>
+        <div class="hero-admin-row">
+          <label>Button Text</label>
+          <input type="text" id="heroAdminButton" value="${d.buttonText || ''}" placeholder="e.g. SHOP NOW" />
+        </div>
+        <div class="hero-admin-divider"></div>
+      `;
+      slides.forEach((url, idx) => {
+        const num = idx + 1;
+        html += `
+          <div class="hero-admin-row">
+            <div class="hero-admin-slide-number">Slide ${num}</div>
+            <label>Upload Image (JPG/PNG)</label>
+            <div class="file-upload-wrap">
+              <input type="file" id="heroAdminFile_${idx}" accept="image/*" />
+              <span class="upload-status" id="heroUploadStatus_${idx}">${url ? '✅ image set' : 'no image'}</span>
+            </div>
+            <label style="margin-top:0.4rem;">or paste image URL</label>
+            <input type="url" id="heroAdminSlide_${idx}" value="${url || ''}" placeholder="https://example.com/image.jpg" />
+            <div class="url-preview ${url ? 'show' : ''}" id="heroAdminPreview_${idx}">
+              <img src="${url || ''}" alt="Slide ${num}" />
+            </div>
+          </div>
+        `;
+      });
+      heroAdminFields.innerHTML = html;
+
+      // Attach file upload listeners
+      for (let i = 0; i < slides.length; i++) {
+        const fileInput = document.getElementById(`heroAdminFile_${i}`);
+        const urlInput = document.getElementById(`heroAdminSlide_${i}`);
+        const preview = document.getElementById(`heroAdminPreview_${i}`);
+        const status = document.getElementById(`heroUploadStatus_${i}`);
+
+        if (fileInput && urlInput && preview) {
+          fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            // check if image
+            if (!file.type.startsWith('image/')) {
+              showToast('Please select an image file.');
+              fileInput.value = '';
+              return;
+            }
+            status.textContent = '⏳ uploading...';
+            const uploadedUrl = await uploadToImgBB(file);
+            if (uploadedUrl) {
+              urlInput.value = uploadedUrl;
+              const img = preview.querySelector('img');
+              if (img) { img.src = uploadedUrl; }
+              preview.classList.add('show');
+              status.textContent = '✅ uploaded';
+              showToast('Image uploaded successfully!');
+            } else {
+              status.textContent = '❌ upload failed';
+              showToast('Image upload failed. Try again.');
+            }
+          });
+
+          // Live preview on URL change
+          urlInput.addEventListener('input', () => {
+            const val = urlInput.value.trim();
+            const img = preview.querySelector('img');
+            if (val && img) {
+              img.src = val;
+              preview.classList.add('show');
+              status.textContent = '✅ image set';
+            } else {
+              preview.classList.remove('show');
+              status.textContent = 'no image';
+            }
+          });
+        }
+      }
+    }
+
+    function getHeroDataFromUI() {
+      const title = document.getElementById('heroAdminTitle')?.value.trim() || DEFAULT_HERO.title;
+      const buttonText = document.getElementById('heroAdminButton')?.value.trim() || DEFAULT_HERO.buttonText;
+      const slides = [];
+      for (let i = 0; i < 3; i++) {
+        const val = document.getElementById(`heroAdminSlide_${i}`)?.value.trim();
+        slides.push(val || DEFAULT_HERO.slides[i] || '');
+      }
+      return { slides, title, buttonText };
+    }
+
+    function resetHeroToDefault() {
+      heroData = { ...DEFAULT_HERO };
+      renderHeroAdminFields(heroData);
+      heroAdminStatus.textContent = '↻ Reset to default hero.';
+      heroAdminStatus.className = 'admin-status';
+      setTimeout(() => { heroAdminStatus.textContent = ''; }, 3000);
+    }
+
+    // ─── ADMIN SAVE / RESET EVENTS ────────────────────────────
+    adminSaveBtn.addEventListener('click', async () => {
+      const colors = getCurrentColorsFromUI();
+      const success = await saveColorsToFirebase(colors);
+      if (success) {
+        renderAdminColorRows();
+        applyColors(colors);
+      }
+    });
+
+    adminResetBtn.addEventListener('click', async () => {
+      resetColorsToDefault();
+      await db.ref('settings/colors').set(FALLBACK_COLORS);
+      applyColors(FALLBACK_COLORS);
+      renderAdminColorRows();
+      showToast('Colors reset to default');
+    });
+
+    heroSaveBtn.addEventListener('click', async () => {
+      const data = getHeroDataFromUI();
+      const validSlides = data.slides.filter(url => url.trim() !== '');
+      if (validSlides.length < 3) {
+        heroAdminStatus.textContent = '❌ Please provide all 3 slide images (upload or paste URL).';
+        heroAdminStatus.className = 'admin-status error';
+        return;
+      }
+      if (!data.title.trim()) {
+        heroAdminStatus.textContent = '❌ Please enter a hero title.';
+        heroAdminStatus.className = 'admin-status error';
+        return;
+      }
+      if (!data.buttonText.trim()) {
+        heroAdminStatus.textContent = '❌ Please enter button text.';
+        heroAdminStatus.className = 'admin-status error';
+        return;
+      }
+      const success = await saveHeroToFirebase(data);
+      if (success) {
+        renderHeroAdminFields(data);
+      }
+    });
+
+    heroResetBtn.addEventListener('click', async () => {
+      resetHeroToDefault();
+      await db.ref('hero').set(DEFAULT_HERO);
+      heroData = { ...DEFAULT_HERO };
+      renderHeroAdminFields(heroData);
+      showToast('Hero reset to default');
+    });
+
+    // ─── BACK LINK ──────────────────────────────────────────────
+    adminBackLink.addEventListener('click', () => {
+      window.location.href = '#';
+    });
+
+    // ─── INIT ──────────────────────────────────────────────────
+    async function init() {
+      await loadColorsFromFirebase();
+      await loadHeroFromFirebase();
+      renderAdminColorRows();
+      renderHeroAdminFields(heroData);
+    }
+    init();
+  </script>
+</body>
+</html>
